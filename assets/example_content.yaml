@@ -1,0 +1,143 @@
+# ============================================================
+# 复习资料内容文件 —— 完整范例（照这个结构写）
+# 字段规范见 references/content-schema.md
+# 翻译与忠实度规则见 references/content-rules.md
+# 交互组件写法见 references/widget-api.md
+# ============================================================
+
+meta:
+  title_cn: "资本结构与 MM 定理"
+  title_en: "Capital Structure and the Modigliani–Miller Theorems"
+  course: "FIN6104"
+  source: "Lecture 5.pdf"
+  date: "2026-12-07"
+
+parts:
+  - id: p1
+    title_cn: "资本结构与公司价值"
+    title_en: "Capital Structure and Firm Value"
+    pages: "p.3–6"
+    summary:
+      - "资本结构 = 债务与权益的组合比例，不影响经营决策"
+      - "MM 定理一：无摩擦市场下，公司价值与资本结构无关"
+      - "无摩擦假设：没有税、没有破产成本、信息对称"
+    key_terms:
+      - en: "Capital Structure"
+        cn: "资本结构"
+        note: "企业长期资金来源中债务与权益的构成比例"
+      - en: "Leverage"
+        cn: "财务杠杆"
+        note: "用债务放大股东收益波动的程度"
+    blocks:
+      - type: text
+        cn: |
+          资本结构讨论的是公司用什么方式为资产融资：全部用股东的钱，还是借一部分债。
+          关键问题是——换一种融资方式，公司本身值多少钱会不会变？
+        en: |
+          Capital structure concerns how a firm finances its assets: entirely with equity,
+          or partly with debt. The central question is whether changing the financing mix
+          changes the value of the firm itself.
+      - type: key
+        label: "重点"
+        cn: "MM 定理一：在无摩擦市场中，公司价值只取决于资产端产生的现金流，与资本结构无关。"
+      - type: formula
+        html: "V<sub>L</sub> = V<sub>U</sub>"
+        cn: "有杠杆公司价值等于无杠杆公司价值"
+      - type: table
+        caption: "MM 定理的三个前提"
+        headers: ["假设", "含义"]
+        rows:
+          - ["无税收", "利息和股利都不产生税盾"]
+          - ["无破产成本", "违约本身不消耗公司价值"]
+          - ["信息对称", "投资者与管理层掌握同样的信息"]
+      - type: note
+        cn: |
+          课件只列了三条假设。实务中还有代理成本这条，但本讲不要求掌握。
+      - type: image
+        src: "images/f1-p04-1.png"
+        caption: "图：融资方式与公司价值的饼图对比"
+        page: "p.4"
+      - type: tabs
+        tabs:
+          - label: "情形 A：全权益"
+            blocks:
+              - type: text
+                cn: "公司全部用权益融资，股东承担全部经营风险，WACC 等于权益成本。"
+          - label: "情形 B：加杠杆"
+            blocks:
+              - type: text
+                cn: "公司借入一半债务，权益成本上升，但 WACC 保持不变，公司价值不变。"
+      - type: widget
+        kind: slider_chart
+        title: "杠杆率与 WACC 的关系（MM 无税）"
+        height: 280
+        sliders:
+          - { key: "de", label: "债务占比 D/V", min: 0, max: 0.75, step: 0.05, value: 0.4 }
+          - { key: "ru", label: "资产回报率 rU", min: 0.06, max: 0.16, step: 0.01, value: 0.1 }
+        draw: |
+          var m = WB.axes(g, W, H, { x: [0, 0.8], y: [0, 0.5], ticks: 5, xLabel: "债务占比 D/V", yLabel: "回报率" });
+          var rd = 0.05, de = s.de, ru = s.ru;
+          var re = ru + (ru - rd) * de / (1 - de);
+          // 采样绘制非线性权益成本曲线 rE = rU + (rU - rD) * (D/V) / (1 - D/V)
+          var pts = [];
+          for (var x = 0; x <= 0.75 + 1e-9; x += 0.025) {
+            pts.push([x, ru + (ru - rd) * x / (1 - x)]);
+          }
+          WB.line(g, pts, m, { stroke: "var(--accent)", width: 2 });
+          WB.line(g, [[0, ru], [0.75, ru]], m, { stroke: "var(--note)", width: 2, dash: "5 4" });
+          WB.dot(g, de, re, m, {});
+          WB.label(g, de, re, "rE = " + (Math.round(re * 1000) / 10) + "%", m, { dx: de > 0.55 ? -74 : 8, dy: -8 });
+          WB.label(g, 0.52, ru, "WACC = rU", m, { dx: 0, dy: 14, fill: "var(--note)" });
+        caption: "示意：数值为演示用，非课件原始数据。拖动滑块观察权益成本如何随杠杆上升。"
+
+  - id: p2
+    title_cn: "引入公司税后的 MM 定理"
+    title_en: "MM with Corporate Taxes"
+    pages: "p.7–10"
+    summary:
+      - "利息可抵税，债务带来税盾"
+      - "税盾现值 = 债务 × 税率"
+    key_terms:
+      - en: "Tax Shield"
+        cn: "税盾"
+        note: "利息抵税带来的公司价值增量"
+    blocks:
+      - type: text
+        cn: |
+          一旦考虑公司税，结论就变了：利息在税前扣除，债务越多，公司省下的税越多。
+        en: |
+          Once corporate taxes are introduced, the conclusion changes: interest is deductible,
+          so more debt means more tax savings.
+      - type: formula
+        html: "V<sub>L</sub> = V<sub>U</sub> + T<sub>c</sub> · D"
+        cn: "有杠杆公司价值 = 无杠杆价值 + 税盾现值"
+      - type: fold
+        title: "税盾为什么按永续年金算"
+        blocks:
+          - type: text
+            cn: "课件假设债务规模长期不变，因此每年利息抵税额固定，可按永续年金折现。"
+
+exercises:
+  - id: ex1
+    part: p1
+    source: "习题集 Q3"
+    question: "在 MM 无税假设下，公司把债务占比从 0 提高到 50%，公司价值会如何变化？"
+    question_en: "Under MM without taxes, what happens to firm value if leverage rises from 0 to 50%?"
+    answer_source: given
+    answer: "公司价值不变。"
+    solution: |
+      无摩擦市场中，资产端现金流不受融资方式影响。
+      股东和债权人合计拿到的现金流就是资产现金流，因此 V_L = V_U，与 D/V 的取值无关。
+    extra_blocks:
+      - type: formula
+        html: "V<sub>L</sub> = V<sub>U</sub>"
+
+  - id: ex2
+    part: p2
+    source: "习题集 Q7（无答案）"
+    question: "公司无杠杆价值 1000 万，税率 25%，计划新增 400 万债务。求有杠杆公司价值。"
+    answer_source: generated
+    answer: "1100 万元。"
+    solution: |
+      税盾现值 = T_c × D = 25% × 400 = 100 万元。
+      V_L = V_U + T_c·D = 1000 + 100 = 1100 万元。

@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Temporary extraction / build outputs
+_extract/
+review/
+*-review.html
